@@ -1,0 +1,27 @@
+# Environment and secrets
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# IDE / OS
+.idea/
+.vs/
+.DS_Store
+Thumbs.db
+
+# Local app/runtime
+.run/
