@@ -1,29 +1,81 @@
-# Healthy Eating & Diabetes Food Tracker — Milestone 1
+# Healthy Eating & Diabetes Food Tracker
 
-Windows-first Flutter + FastAPI MVP for manual food entry with UK-first food matching, deterministic scoring, local Drift persistence, and daily summaries.
+Windows-first Flutter + FastAPI MVP for logging food, reviewing healthier swaps, and understanding how a choice may support both general healthy eating and steadier diabetes-friendly patterns.
 
-## What Milestone 1 includes
-- Manual text food entry only
-- FastAPI backend with `POST /analyze/text-food`, `POST /score/food`, `POST /daily-summary`, and `GET /health`
-- Gemini for food interpretation and disambiguation only
-- Internal UK food profiles only for nutrition resolution in this milestone
-- Deterministic Healthy Eating and Diabetes Control scoring
-- Flutter Windows desktop UI with add, confirm, daily log, and daily summary flows
-- Local SQLite/Drift storage for saved entries and computed summaries
+## Overview
 
-## Project layout
-- [apps/frontend_flutter](./apps/frontend_flutter)
-- [apps/backend_fastapi](./apps/backend_fastapi)
+This project is a UK-first food tracker built around three principles:
 
-## Prerequisites
-- Flutter stable with Windows desktop enabled
-- Python 3.13+
-- A Gemini API key for live interpretation
+- Gemini helps interpret and disambiguate foods
+- the app keeps numeric scoring deterministic and explainable
+- every food requires user confirmation before it is saved
 
-## Environment setup
-1. Copy `.env.example` to `.env` inside `apps/backend_fastapi`.
-2. Add your `GEMINI_API_KEY`.
-3. Optional: change `GEMINI_MODEL`, `BACKEND_HOST`, or `BACKEND_PORT`.
+The current codebase includes a real end-to-end manual-entry flow with:
+
+- Flutter desktop app for Windows
+- FastAPI backend
+- Drift/SQLite local persistence
+- deterministic Healthy Eating and Diabetes Control scoring
+- daily summary cards and category ratings
+- hybrid food resolution with internal UK profiles, Gemini-grounded branded resolution, and OpenFoodFacts support
+
+## Current MVP scope
+
+- Manual text food entry
+- Food confirmation flow with candidate selection and portion confirmation
+- Branded vs generic resolution metadata in the UI
+- Daily log and daily summary views
+- Local-only storage
+- Windows desktop target polished first
+
+Not yet in scope:
+
+- image food logging
+- barcode scanning
+- user accounts
+- cloud sync
+
+## Tech stack
+
+### Frontend
+
+- Flutter
+- Riverpod
+- GoRouter
+- Drift
+- dio
+
+### Backend
+
+- FastAPI
+- Pydantic v2
+- Gemini API
+- OpenFoodFacts
+
+## Repository layout
+
+```text
+healthy_food_tracker/
+|-- apps/
+|   |-- backend_fastapi/
+|   `-- frontend_flutter/
+|-- docs/
+|-- packages/
+|-- scripts/
+|-- .env.example
+`-- README.md
+```
+
+## Quick start
+
+### 1. Configure the backend environment
+
+Copy the example environment file and add your Gemini key:
+
+```powershell
+cd apps/backend_fastapi
+Copy-Item ..\..\ .env.example .env
+```
 
 Example `.env`:
 
@@ -34,9 +86,10 @@ BACKEND_PORT=8000
 GEMINI_MODEL=gemini-2.5-flash
 ```
 
-If no Gemini key is set, the backend falls back to a local heuristic interpreter so the vertical slice still runs for development.
+If no Gemini key is set, the backend falls back to local heuristics for development.
 
-## Backend setup
+### 2. Run the backend
+
 ```powershell
 cd apps/backend_fastapi
 python -m pip install -e .
@@ -49,7 +102,8 @@ Health check:
 Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 
-## Frontend setup
+### 3. Run the Flutter app
+
 ```powershell
 cd apps/frontend_flutter
 flutter pub get
@@ -57,29 +111,31 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run -d windows
 ```
 
-If you need a different backend URL:
+If you want a different backend URL:
 
 ```powershell
 flutter run -d windows --dart-define=BACKEND_BASE_URL=http://127.0.0.1:8000
 ```
 
-## Sample manual test flow
-1. Open the app and choose `Add food`.
-2. Type `2 slices of white toast with butter` or `large latte`.
-3. Confirm the closest food and portion on the confirm screen.
-4. Save the entry.
-5. Open `Daily log` to see the saved item and scores.
-6. Open `Daily summary` to see averages and the 7 category ratings.
+## Manual test flow
+
+1. Open the app and select `Add food`
+2. Try a query such as `beans on toast`, `large latte`, or `Co-op Tuna Crunch Sub Roll`
+3. Confirm the closest candidate and portion
+4. Save the food
+5. Review the scores and explanation
+6. Open `Daily log` and `Daily summary`
 
 ## Verification
-Backend:
+
+### Backend
 
 ```powershell
 cd apps/backend_fastapi
-pytest
+pytest -q
 ```
 
-Frontend:
+### Frontend
 
 ```powershell
 cd apps/frontend_flutter
@@ -88,7 +144,24 @@ flutter test
 flutter build windows --debug
 ```
 
-## Notes
-- UK English is used throughout the backend prompts, seeded aliases, UI copy, and daily rating text.
-- Numeric scoring is fully deterministic and does not depend on Gemini.
-- Every analyzed food still requires user confirmation before save, even when the confidence is high.
+## Product notes
+
+- UK English is used throughout prompts, aliases, UI copy, and summary text
+- Gemini is used for interpretation, retrieval, and structured scoring assessment
+- final numeric scores are still produced by deterministic backend rules
+- branded product matching preserves source metadata where available
+- saved entries remain local in this milestone
+
+## GitHub workflow
+
+This repository includes CI in `.github/workflows/ci.yml` to run:
+
+- backend tests with `pytest`
+- Flutter static analysis
+- Flutter widget and unit tests
+
+## Security
+
+- Do not commit real `.env` files
+- Keep API keys backend-only
+- Use `.env.example` as the shareable template
